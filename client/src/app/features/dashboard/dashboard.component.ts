@@ -60,7 +60,7 @@ import { Transaction } from '../../core/models/transaction.model';
 
       <app-transaction-table [transactions]="transactions" [totalCount]="totalCount"
         [currentPage]="page" [pageSize]="pageSize"
-        (onDelete)="deleteTransaction($event)" (onPageChange)="onPage($event)">
+        (onEdit)="editTransaction($event)" (onDelete)="deleteTransaction($event)" (onPageChange)="onPage($event)">
       </app-transaction-table>
     </div>
   `,
@@ -118,13 +118,18 @@ export class DashboardComponent implements OnInit {
   }
 
   openNewTransaction(): void {
-    const ref = this.dialog.open(NewTransactionDialogComponent, { width: '500px' });
+    const ref = this.dialog.open(NewTransactionDialogComponent, { width: '500px', data: null });
+    ref.afterClosed().subscribe(result => { if (result) this.loadData(); });
+  }
+
+  editTransaction(transaction: Transaction): void {
+    const ref = this.dialog.open(NewTransactionDialogComponent, { width: '500px', data: transaction });
     ref.afterClosed().subscribe(result => { if (result) this.loadData(); });
   }
 
   deleteTransaction(id: number): void {
     const ref = this.dialog.open(ConfirmDialogComponent, {
-      data: { title: 'Excluir Transação', message: 'Deseja realmente excluir?', confirmText: 'Excluir', isDestructive: true }
+      data: { title: 'Atenção', message: 'Deseja realmente excluir esta transação?', confirmText: 'Excluir', isDestructive: true }
     });
     ref.afterClosed().subscribe(confirmed => {
       if (confirmed) {

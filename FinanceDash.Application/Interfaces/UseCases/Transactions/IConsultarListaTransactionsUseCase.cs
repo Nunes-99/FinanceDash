@@ -7,6 +7,6 @@ namespace FinanceDash.Application.Interfaces.UseCases.Transactions;
 public interface IConsultarListaTransactionsUseCase
 {
     Task<PagedResultViewModel<TransactionViewModel>> Execute(
-        int page, int pageSize, int? month, int? year,
+        Guid userId, int page, int pageSize, int? month, int? year,
         TransactionType? type, int? categoryId);
 }

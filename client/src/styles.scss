@@ -16,3 +16,289 @@ $client-theme: mat.define-light-theme((
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; background: #F1F5F9; }
+
+/* Sidebar scroll fix */
+.mat-drawer-inner-container {
+  overflow-x: hidden !important;
+}
+
+/* ===== Dialog Spacing Fix ===== */
+.mat-mdc-dialog-container .mdc-dialog__title,
+.mat-mdc-dialog-container h2[mat-dialog-title],
+.mat-mdc-dialog-container .mat-mdc-dialog-title {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  padding: 20px 24px 12px !important;
+  margin: 0 !important;
+}
+.mat-mdc-dialog-container .mdc-dialog__title::before {
+  display: none !important;
+}
+.mat-mdc-dialog-container .mdc-dialog__content,
+.mat-mdc-dialog-container .mat-mdc-dialog-content {
+  padding: 4px 24px 0 !important;
+}
+.mat-mdc-dialog-container .mdc-dialog__actions,
+.mat-mdc-dialog-container .mat-mdc-dialog-actions {
+  padding: 12px 24px 20px !important;
+}
+
+/* ===== Hide number input arrows ===== */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
+/* ===== Prefix spacing fix ===== */
+.mat-mdc-text-field-wrapper .mat-mdc-form-field-text-prefix {
+  padding-left: 12px !important;
+}
+
+/* ===== Dark Theme Overrides ===== */
+body.dark-theme {
+  background: #1a1a2e !important;
+  color: #e0e0e0;
+
+  /* Mat Card */
+  .mat-mdc-card {
+    background: #2d2d44 !important;
+    color: #e0e0e0 !important;
+  }
+  .mat-mdc-card-title, .mat-mdc-card-subtitle {
+    color: #e0e0e0 !important;
+  }
+
+  /* Mat Toolbar */
+  .mat-toolbar, .mat-mdc-toolbar {
+    background: #16213e !important;
+    color: #e0e0e0 !important;
+  }
+
+  /* Mat Dialog */
+  .mat-mdc-dialog-container .mdc-dialog__surface {
+    background: #2d2d44 !important;
+    color: #e0e0e0 !important;
+  }
+  .mat-mdc-dialog-title {
+    color: #e0e0e0 !important;
+  }
+
+  /* Mat Table */
+  .mat-mdc-table {
+    background: #2d2d44 !important;
+  }
+  .mat-mdc-header-cell {
+    background: #252540 !important;
+    color: #b0b0c0 !important;
+  }
+  .mat-mdc-cell {
+    color: #e0e0e0 !important;
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  .mat-mdc-row:hover {
+    background: rgba(255, 255, 255, 0.04) !important;
+  }
+
+  /* Mat Form Field */
+  .mat-mdc-form-field {
+    .mdc-text-field--outlined .mdc-notched-outline__leading,
+    .mdc-text-field--outlined .mdc-notched-outline__notch,
+    .mdc-text-field--outlined .mdc-notched-outline__trailing {
+      border-color: rgba(255, 255, 255, 0.3) !important;
+    }
+    .mdc-text-field--outlined:hover .mdc-notched-outline__leading,
+    .mdc-text-field--outlined:hover .mdc-notched-outline__notch,
+    .mdc-text-field--outlined:hover .mdc-notched-outline__trailing {
+      border-color: rgba(255, 255, 255, 0.5) !important;
+    }
+    .mat-mdc-input-element, input.mat-mdc-input-element {
+      color: #e0e0e0 !important;
+    }
+    .mat-mdc-floating-label, .mdc-floating-label {
+      color: rgba(255, 255, 255, 0.6) !important;
+    }
+    .mat-mdc-form-field-icon-prefix .mat-icon,
+    .mat-mdc-form-field-icon-suffix .mat-icon {
+      color: rgba(255, 255, 255, 0.5) !important;
+    }
+  }
+
+  /* Mat Select */
+  .mat-mdc-select-value {
+    color: #e0e0e0 !important;
+  }
+  .mat-mdc-select-arrow {
+    color: rgba(255, 255, 255, 0.5) !important;
+  }
+
+  /* Mat Menu */
+  .mat-mdc-menu-panel {
+    background: #2d2d44 !important;
+  }
+  .mat-mdc-menu-item {
+    color: #e0e0e0 !important;
+    &:hover {
+      background: rgba(255, 255, 255, 0.08) !important;
+    }
+  }
+
+  /* Mat Paginator */
+  .mat-mdc-paginator {
+    background: #2d2d44 !important;
+    color: #e0e0e0 !important;
+  }
+  .mat-mdc-paginator-icon {
+    fill: #e0e0e0 !important;
+  }
+
+  /* Mat Chip */
+  .mat-mdc-chip {
+    background: #3a3a5c !important;
+    color: #e0e0e0 !important;
+  }
+
+  /* Mat Snack Bar */
+  .mat-mdc-snack-bar-container .mdc-snackbar__surface {
+    background: #3a3a5c !important;
+    color: #e0e0e0 !important;
+  }
+
+  /* Mat Option / Autocomplete */
+  .mat-mdc-option {
+    color: #e0e0e0 !important;
+    &:hover {
+      background: rgba(255, 255, 255, 0.08) !important;
+    }
+  }
+  .mat-mdc-autocomplete-panel, .cdk-overlay-pane .mat-mdc-select-panel {
+    background: #2d2d44 !important;
+  }
+
+  /* Mat Tab */
+  .mat-mdc-tab:not(.mat-mdc-tab-disabled) .mdc-tab__text-label {
+    color: #b0b0c0 !important;
+  }
+  .mat-mdc-tab:not(.mat-mdc-tab-disabled).mdc-tab--active .mdc-tab__text-label {
+    color: #90caf9 !important;
+  }
+
+  /* Mat Checkbox / Radio / Slide Toggle labels */
+  .mat-mdc-checkbox label, .mat-mdc-radio-button label, .mat-mdc-slide-toggle label {
+    color: #e0e0e0 !important;
+  }
+
+  /* General text overrides */
+  h1, h2, h3, h4, h5, h6, p, span, label, a, div, td, th, li, strong, em, b {
+    color: #e0e0e0;
+  }
+
+  /* KPI cards */
+  .kpi-value {
+    color: #ffffff !important;
+  }
+  .kpi-title {
+    color: #a0a0b8 !important;
+  }
+  .kpi-compare.positive {
+    color: #34d399 !important;
+  }
+  .kpi-compare.negative {
+    color: #f87171 !important;
+  }
+
+  /* Dashboard title */
+  .page-title, .page-subtitle {
+    color: #e0e0e0 !important;
+  }
+
+  /* Income/Expense text in table */
+  .income {
+    color: #34d399 !important;
+  }
+  .expense {
+    color: #f87171 !important;
+  }
+
+  /* Category cell icons */
+  .cat-cell .mat-icon {
+    color: inherit !important;
+  }
+
+  /* Status badges */
+  .mat-mdc-icon-button {
+    color: #e0e0e0 !important;
+  }
+
+  /* Table container */
+  .table-container {
+    background: #2d2d44 !important;
+    box-shadow: none !important;
+  }
+
+  /* Confirm dialog */
+  .confirm-dialog h2 {
+    color: #e0e0e0 !important;
+  }
+  .confirm-dialog p {
+    color: #a0a0b8 !important;
+  }
+
+  /* Main content background */
+  .mat-sidenav-content {
+    background: #1a1a2e !important;
+  }
+
+  /* Datepicker */
+  .mat-datepicker-content {
+    background: #2d2d44 !important;
+    color: #e0e0e0 !important;
+  }
+  .mat-calendar-body-cell-content {
+    color: #e0e0e0 !important;
+  }
+  .mat-calendar-arrow {
+    fill: #e0e0e0 !important;
+  }
+  .mat-calendar-table-header th {
+    color: #a0a0b8 !important;
+  }
+  .mat-calendar-body-label {
+    color: #a0a0b8 !important;
+  }
+
+  /* Prefix text (R$) */
+  [matprefix], [matsuffix] {
+    color: #a0a0b8 !important;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #1a1a2e;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #3a3a5c;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #4a4a6c;
+  }
+
+  /* Chart containers */
+  .chart-container {
+    background: #2d2d44 !important;
+  }
+  .center-value {
+    color: #ffffff !important;
+  }
+  .center-label {
+    color: #a0a0b8 !important;
+  }
+}

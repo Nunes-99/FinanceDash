@@ -16,7 +16,7 @@ builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
     {
-        policy.WithOrigins("http://localhost:4200")
+        policy.WithOrigins("http://localhost:4200", "http://localhost:4201")
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -35,6 +35,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 
 using (var scope = app.Services.CreateScope())
@@ -52,6 +54,12 @@ public static class SeedData
     {
         if (context.Categories.Any()) return;
 
+        // Create demo user
+        var passwordHash = BCrypt.Net.BCrypt.HashPassword("Admin@123");
+        var demoUser = new FinanceDash.Core.Entities.Users.User("Admin", "admin@demo.com", passwordHash);
+        context.Users.Add(demoUser);
+        await context.SaveChangesAsync();
+
         var categories = new[]
         {
             new FinanceDash.Core.Entities.Categories.Category("Alimentação", "#FF6384", "restaurant"),
@@ -67,37 +75,78 @@ public static class SeedData
         context.Categories.AddRange(categories);
         await context.SaveChangesAsync();
 
-        var random = new Random(42);
         var now = DateTime.UtcNow;
-        var descriptions = new[]
+        var Income = FinanceDash.Core.Enums.TransactionType.Income;
+        var Expense = FinanceDash.Core.Enums.TransactionType.Expense;
+
+        // Transações fixas realistas por mês (últimos 6 meses)
+        var fixedMonthly = new (string desc, decimal amount, FinanceDash.Core.Enums.TransactionType type, int catIdx)[]
         {
-            "Supermercado", "Uber", "Aluguel", "Farmácia", "Curso online",
-            "Cinema", "Salário mensal", "Dividendos", "Restaurante", "Combustível",
-            "Conta de luz", "Plano de saúde", "Livro", "Streaming", "Freelance"
+            ("Salário CLT", 8500.00m, Income, 6),
+            ("Freelance desenvolvimento web", 3200.00m, Income, 6),
+            ("Aluguel apartamento", 1800.00m, Expense, 2),
+            ("Condomínio", 450.00m, Expense, 2),
+            ("Plano de saúde Unimed", 680.00m, Expense, 3),
+            ("Internet fibra 300mb", 119.90m, Expense, 2),
+            ("Conta de luz CPFL", 185.00m, Expense, 2),
+            ("Conta de água Sabesp", 95.00m, Expense, 2),
+            ("Spotify + Netflix + Disney+", 85.70m, Expense, 5),
+            ("Academia Smart Fit", 109.90m, Expense, 3),
         };
 
-        for (int monthOffset = -6; monthOffset <= 2; monthOffset++)
+        // Transações variáveis realistas
+        var variableExpenses = new (string desc, decimal min, decimal max, int catIdx)[]
         {
-            var date = now.AddMonths(monthOffset);
-            var count = random.Next(12, 18);
+            ("Supermercado Extra", 280m, 520m, 0),
+            ("iFood / Rappi", 90m, 250m, 0),
+            ("Padaria e café", 45m, 120m, 0),
+            ("Restaurante almoço", 60m, 180m, 0),
+            ("Gasolina posto Shell", 180m, 350m, 1),
+            ("Uber / 99", 50m, 150m, 1),
+            ("Estacionamento", 20m, 60m, 1),
+            ("Farmácia Drogasil", 40m, 200m, 3),
+            ("Consulta médica", 150m, 350m, 3),
+            ("Curso Udemy", 27.90m, 94.90m, 4),
+            ("Livro técnico Amazon", 45m, 120m, 4),
+            ("Cinema Cinemark", 35m, 80m, 5),
+            ("Cerveja com amigos", 60m, 150m, 5),
+            ("Shopping roupas", 100m, 400m, 5),
+            ("Manutenção carro", 200m, 800m, 1),
+            ("Presente aniversário", 50m, 200m, 5),
+            ("Dividendos FIIs", 150m, 450m, 7),
+            ("Rendimento CDB", 80m, 200m, 7),
+        };
 
-            for (int i = 0; i < count; i++)
+        var random = new Random(42);
+
+        for (int monthOffset = -5; monthOffset <= 0; monthOffset++)
+        {
+            var monthDate = now.AddMonths(monthOffset);
+            var year = monthDate.Year;
+            var month = monthDate.Month;
+            var daysInMonth = DateTime.DaysInMonth(year, month);
+
+            // Transações fixas (todo mês)
+            foreach (var (desc, amount, type, catIdx) in fixedMonthly)
             {
-                var isIncome = random.NextDouble() < 0.3;
-                var catIndex = isIncome ? random.Next(6, 8) : random.Next(0, 6);
-                var type = isIncome
-                    ? FinanceDash.Core.Enums.TransactionType.Income
-                    : FinanceDash.Core.Enums.TransactionType.Expense;
-                var amount = isIncome
-                    ? random.Next(2000, 8000) + random.Next(0, 100) * 0.01m
-                    : random.Next(50, 2000) + random.Next(0, 100) * 0.01m;
-                var day = random.Next(1, DateTime.DaysInMonth(date.Year, date.Month) + 1);
-                var transDate = new DateTime(date.Year, date.Month, day, 0, 0, 0, DateTimeKind.Utc);
-                var desc = descriptions[random.Next(descriptions.Length)];
+                var day = type == Income ? 5 : random.Next(1, 10);
+                var variation = type == Expense ? amount * (0.95m + (decimal)random.NextDouble() * 0.15m) : amount;
+                var transDate = new DateTime(year, month, Math.Min(day, daysInMonth), 0, 0, 0, DateTimeKind.Utc);
+                context.Transactions.Add(new FinanceDash.Core.Entities.Transactions.Transaction(
+                    transDate, desc, Math.Round(variation, 2), type, categories[catIdx].Id, demoUser.Id));
+            }
 
-                var transaction = new FinanceDash.Core.Entities.Transactions.Transaction(
-                    transDate, desc, amount, type, categories[catIndex].Id);
-                context.Transactions.Add(transaction);
+            // Transações variáveis (8-14 por mês, aleatórias)
+            var varCount = random.Next(8, 15);
+            for (int i = 0; i < varCount; i++)
+            {
+                var expense = variableExpenses[random.Next(variableExpenses.Length)];
+                var amount = expense.min + (decimal)random.NextDouble() * (expense.max - expense.min);
+                var type = expense.catIdx >= 7 ? Income : Expense;
+                var day = random.Next(1, daysInMonth + 1);
+                var transDate = new DateTime(year, month, day, 0, 0, 0, DateTimeKind.Utc);
+                context.Transactions.Add(new FinanceDash.Core.Entities.Transactions.Transaction(
+                    transDate, expense.desc, Math.Round(amount, 2), type, categories[expense.catIdx].Id, demoUser.Id));
             }
         }
 

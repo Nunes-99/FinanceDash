@@ -1,0 +1,17 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.angular/
+**/.vs/
+**/.vscode/
+**/.idea/
+**/Thumbs.db
+**/.DS_Store
+*.user
+*.suo
+.git
+.gitignore
+*.md
+docker-compose.yml
+docker-compose*.yml

@@ -16,10 +16,13 @@ public class ExcluirTransactionUseCase : IExcluirTransactionUseCase
         _unitOfWork = unitOfWork;
     }
 
-    public async Task Execute(int id)
+    public async Task Execute(Guid userId, int id)
     {
         var transaction = await _repository.GetById(id)
             ?? throw new NotFoundException("Transação não encontrada.");
+
+        if (transaction.UserId != userId)
+            throw new DomainException("Acesso negado.");
 
         transaction.SoftDelete();
         _repository.Update(transaction);

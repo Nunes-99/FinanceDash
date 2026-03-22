@@ -2,5 +2,5 @@ namespace FinanceDash.Application.Interfaces.UseCases.Transactions;
 
 public interface IExcluirTransactionUseCase
 {
-    Task Execute(int id);
+    Task Execute(Guid userId, int id);
 }

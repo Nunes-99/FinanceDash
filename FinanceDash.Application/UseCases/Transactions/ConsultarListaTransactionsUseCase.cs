@@ -16,10 +16,10 @@ public class ConsultarListaTransactionsUseCase : IConsultarListaTransactionsUseC
     }
 
     public async Task<PagedResultViewModel<TransactionViewModel>> Execute(
-        int page, int pageSize, int? month, int? year,
+        Guid userId, int page, int pageSize, int? month, int? year,
         TransactionType? type, int? categoryId)
     {
-        var result = await _operation.GetAll(page, pageSize, month, year, type, categoryId);
+        var result = await _operation.GetAll(userId, page, pageSize, month, year, type, categoryId);
 
         return new PagedResultViewModel<TransactionViewModel>
         {

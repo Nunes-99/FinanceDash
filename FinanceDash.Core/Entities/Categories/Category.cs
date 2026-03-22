@@ -15,4 +15,11 @@ public class Category
         Color = color;
         Icon = icon;
     }
+
+    public void SetProperties(string name, string color, string icon)
+    {
+        Name = name;
+        Color = color;
+        Icon = icon;
+    }
 }

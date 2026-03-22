@@ -1,7 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -12,6 +12,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TransactionService } from '../../../../core/services/transaction.service';
 import { CategoryService } from '../../../../core/services/category.service';
 import { Category } from '../../../../core/models/category.model';
+import { Transaction } from '../../../../core/models/transaction.model';
 
 @Component({
   selector: 'app-new-transaction-dialog',
@@ -19,16 +20,16 @@ import { Category } from '../../../../core/models/category.model';
   imports: [CommonModule, FormsModule, MatDialogModule, MatFormFieldModule, MatInputModule,
     MatSelectModule, MatButtonModule, MatDatepickerModule, MatNativeDateModule, MatSnackBarModule],
   template: `
-    <h2 mat-dialog-title>Nova Transação</h2>
-    <mat-dialog-content>
+    <h2 mat-dialog-title>{{ isEdit ? 'Editar Transação' : 'Nova Transação' }}</h2>
+    <mat-dialog-content style="padding-top: 8px;">
       <mat-form-field appearance="outline" class="full-width">
         <mat-label>Descrição</mat-label>
         <input matInput [(ngModel)]="description" required maxlength="300">
       </mat-form-field>
-      <mat-form-field appearance="outline" class="full-width">
+      <mat-form-field appearance="outline" class="full-width" floatLabel="always">
         <mat-label>Valor</mat-label>
-        <input matInput type="number" [(ngModel)]="amount" required min="0.01" step="0.01">
-        <span matPrefix>R$&nbsp;</span>
+        <input matInput [value]="amountDisplay" (input)="onAmountInput($event)" required placeholder="0,00">
+        <span matPrefix style="padding: 0 4px 0 12px;">R$</span>
       </mat-form-field>
       <mat-form-field appearance="outline" class="full-width">
         <mat-label>Tipo</mat-label>
@@ -57,45 +58,88 @@ import { Category } from '../../../../core/models/category.model';
       </button>
     </mat-dialog-actions>
   `,
-  styles: [`.full-width { width: 100%; }`]
+  styles: [`
+    .full-width { width: 100%; }
+  `]
 })
 export class NewTransactionDialogComponent implements OnInit {
   description = '';
   amount: number = 0;
+  amountDisplay = '';
   type: number = 1;
   categoryId: number = 0;
   date: Date = new Date();
   categories: Category[] = [];
   saving = false;
+  isEdit = false;
+  editId: number | null = null;
 
   constructor(
     public dialogRef: MatDialogRef<NewTransactionDialogComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: Transaction | null,
     private transactionService: TransactionService,
     private categoryService: CategoryService,
     private snackBar: MatSnackBar
-  ) {}
+  ) {
+    if (data) {
+      this.isEdit = true;
+      this.editId = data.id;
+      this.description = data.description;
+      this.amount = data.amount;
+      this.amountDisplay = this.formatBrl(data.amount);
+      this.type = data.type === 'Income' ? 0 : 1;
+      this.date = new Date(data.date);
+    }
+  }
 
   ngOnInit(): void {
-    this.categoryService.getAll().subscribe(cats => this.categories = cats);
+    this.categoryService.getAll().subscribe(cats => {
+      this.categories = cats;
+      if (this.data) {
+        const match = cats.find(c => c.name === this.data!.categoryName);
+        if (match) this.categoryId = match.id;
+      }
+    });
+  }
+
+  onAmountInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    // Remove tudo que não é número
+    const digits = input.value.replace(/\D/g, '');
+    const cents = parseInt(digits || '0', 10);
+    this.amount = cents / 100;
+    this.amountDisplay = this.formatBrl(this.amount);
+    input.value = this.amountDisplay;
+  }
+
+  private formatBrl(value: number): string {
+    if (value === 0) return '0,00';
+    return value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
   save(): void {
     this.saving = true;
-    this.transactionService.create({
-      date: this.date.toISOString(),
+    const payload = {
+      date: this.date instanceof Date ? this.date.toISOString() : new Date(this.date).toISOString(),
       description: this.description,
       amount: this.amount,
       type: this.type,
       categoryId: this.categoryId
-    }).subscribe({
-      next: () => {
-        this.snackBar.open('Transação criada', 'Fechar', { duration: 2000 });
-        this.dialogRef.close(true);
-      },
-      error: (err: any) => {
-        this.saving = false;
-        this.snackBar.open(err.error?.error || 'Erro ao salvar', 'Fechar', { duration: 3000 });
-      }
-    });
+    };
+
+    const onSuccess = () => {
+      this.snackBar.open(this.isEdit ? 'Transação atualizada' : 'Transação criada', 'Fechar', { duration: 2000 });
+      this.dialogRef.close(true);
+    };
+    const onError = (err: any) => {
+      this.saving = false;
+      this.snackBar.open(err.error?.error || 'Erro ao salvar', 'Fechar', { duration: 3000 });
+    };
+
+    if (this.isEdit && this.editId) {
+      this.transactionService.update(this.editId, payload).subscribe({ next: onSuccess, error: onError });
+    } else {
+      this.transactionService.create(payload).subscribe({ next: () => onSuccess(), error: onError });
+    }
   }
 }

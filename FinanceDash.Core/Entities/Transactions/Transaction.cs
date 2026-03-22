@@ -11,18 +11,20 @@ public class Transaction
     public decimal Amount { get; private set; }
     public TransactionType Type { get; private set; }
     public int CategoryId { get; private set; }
+    public Guid UserId { get; private set; }
     public bool IsDeleted { get; private set; } = false;
 
     private Transaction() { }
 
     public Transaction(DateTime date, string description, decimal amount,
-        TransactionType type, int categoryId)
+        TransactionType type, int categoryId, Guid userId)
     {
         Date = date;
         Description = description;
         Amount = amount;
         Type = type;
         CategoryId = categoryId;
+        UserId = userId;
         Validar();
     }
 

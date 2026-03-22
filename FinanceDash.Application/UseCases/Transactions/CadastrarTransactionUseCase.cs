@@ -24,7 +24,7 @@ public class CadastrarTransactionUseCase : ICadastrarTransactionUseCase
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<int> Execute(TransactionInputModel inputModel)
+    public async Task<int> Execute(Guid userId, TransactionInputModel inputModel)
     {
         inputModel.Validar();
 
@@ -33,7 +33,7 @@ public class CadastrarTransactionUseCase : ICadastrarTransactionUseCase
 
         var transaction = new Transaction(
             inputModel.Date, inputModel.Description,
-            inputModel.Amount, inputModel.Type, inputModel.CategoryId);
+            inputModel.Amount, inputModel.Type, inputModel.CategoryId, userId);
 
         _repository.Create(transaction);
         await _unitOfWork.SaveChangesAsync();

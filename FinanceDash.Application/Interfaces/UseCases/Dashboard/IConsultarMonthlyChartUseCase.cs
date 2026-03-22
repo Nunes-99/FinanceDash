@@ -4,5 +4,5 @@ namespace FinanceDash.Application.Interfaces.UseCases.Dashboard;
 
 public interface IConsultarMonthlyChartUseCase
 {
-    Task<List<MonthlyChartViewModel>> Execute(int year);
+    Task<List<MonthlyChartViewModel>> Execute(Guid userId, int year);
 }

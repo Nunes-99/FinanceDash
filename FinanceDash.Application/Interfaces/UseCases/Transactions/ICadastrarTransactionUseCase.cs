@@ -4,5 +4,5 @@ namespace FinanceDash.Application.Interfaces.UseCases.Transactions;
 
 public interface ICadastrarTransactionUseCase
 {
-    Task<int> Execute(TransactionInputModel inputModel);
+    Task<int> Execute(Guid userId, TransactionInputModel inputModel);
 }

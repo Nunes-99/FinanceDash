@@ -13,10 +13,10 @@ public class ConsultarDashboardSummaryUseCase : IConsultarDashboardSummaryUseCas
         _operation = operation;
     }
 
-    public async Task<DashboardSummaryViewModel> Execute(int month, int year)
+    public async Task<DashboardSummaryViewModel> Execute(Guid userId, int month, int year)
     {
-        var summary = await _operation.GetSummary(month, year);
-        var categories = await _operation.GetExpensesByCategory(month, year);
+        var summary = await _operation.GetSummary(userId, month, year);
+        var categories = await _operation.GetExpensesByCategory(userId, month, year);
 
         decimal? comparePercent = summary.PrevMonthIncome == 0 ? null
             : Math.Round((summary.TotalIncome - summary.PrevMonthIncome)

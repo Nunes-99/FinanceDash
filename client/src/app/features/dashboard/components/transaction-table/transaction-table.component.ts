@@ -48,6 +48,7 @@ import { CurrencyBrlPipe } from '../../../../shared/pipes/currency-brl.pipe';
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef></th>
           <td mat-cell *matCellDef="let t">
+            <button mat-icon-button (click)="onEdit.emit(t)"><mat-icon>edit</mat-icon></button>
             <button mat-icon-button color="warn" (click)="onDelete.emit(t.id)"><mat-icon>delete</mat-icon></button>
           </td>
         </ng-container>
@@ -72,6 +73,7 @@ export class TransactionTableComponent {
   @Input() totalCount = 0;
   @Input() currentPage = 1;
   @Input() pageSize = 10;
+  @Output() onEdit = new EventEmitter<Transaction>();
   @Output() onDelete = new EventEmitter<number>();
   @Output() onPageChange = new EventEmitter<PageEvent>();
   columns = ['date', 'description', 'category', 'type', 'amount', 'actions'];

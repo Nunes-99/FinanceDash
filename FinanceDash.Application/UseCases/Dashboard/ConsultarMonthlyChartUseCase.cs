@@ -13,9 +13,9 @@ public class ConsultarMonthlyChartUseCase : IConsultarMonthlyChartUseCase
         _operation = operation;
     }
 
-    public async Task<List<MonthlyChartViewModel>> Execute(int year)
+    public async Task<List<MonthlyChartViewModel>> Execute(Guid userId, int year)
     {
-        var totals = await _operation.GetMonthlyTotals(year);
+        var totals = await _operation.GetMonthlyTotals(userId, year);
 
         return totals.Select(t => new MonthlyChartViewModel
         {

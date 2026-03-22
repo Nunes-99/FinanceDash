@@ -14,53 +14,62 @@ public class DashboardOperation : IDashboardOperation
         _session = session;
     }
 
-    public async Task<DashboardSummaryDTO> GetSummary(int month, int year)
+    public async Task<DashboardSummaryDTO> GetSummary(Guid userId, int month, int year)
     {
         var prevMonth = month == 1 ? 12 : month - 1;
         var prevYear = month == 1 ? year - 1 : year;
 
         var sql = @"
             SELECT
-                ISNULL(SUM(CASE WHEN Type = 0 AND MONTH(Date) = @month AND YEAR(Date) = @year THEN Amount END), 0) AS TotalIncome,
-                ISNULL(SUM(CASE WHEN Type = 1 AND MONTH(Date) = @month AND YEAR(Date) = @year THEN Amount END), 0) AS TotalExpenses,
-                ISNULL(SUM(CASE WHEN Type = 0 AND MONTH(Date) = @prevMonth AND YEAR(Date) = @prevYear THEN Amount END), 0) AS PrevMonthIncome,
-                COUNT(CASE WHEN MONTH(Date) = @month AND YEAR(Date) = @year THEN 1 END) AS TransactionCount
+                COALESCE(SUM(CASE WHEN Type = 0 AND CAST(strftime('%m', Date) AS INTEGER) = @month AND CAST(strftime('%Y', Date) AS INTEGER) = @year THEN Amount END), 0) AS TotalIncome,
+                COALESCE(SUM(CASE WHEN Type = 1 AND CAST(strftime('%m', Date) AS INTEGER) = @month AND CAST(strftime('%Y', Date) AS INTEGER) = @year THEN Amount END), 0) AS TotalExpenses,
+                COALESCE(SUM(CASE WHEN Type = 0 AND CAST(strftime('%m', Date) AS INTEGER) = @prevMonth AND CAST(strftime('%Y', Date) AS INTEGER) = @prevYear THEN Amount END), 0) AS PrevMonthIncome,
+                COUNT(CASE WHEN CAST(strftime('%m', Date) AS INTEGER) = @month AND CAST(strftime('%Y', Date) AS INTEGER) = @year THEN 1 END) AS TransactionCount
             FROM Transactions
-            WHERE IsDeleted = 0";
+            WHERE IsDeleted = 0 AND UserId = @userId";
 
         return await _session.Connection.QueryFirstAsync<DashboardSummaryDTO>(
-            sql, new { month, year, prevMonth, prevYear }, _session.Transaction);
+            sql, new { userId = userId.ToString(), month, year, prevMonth, prevYear }, _session.Transaction);
     }
 
-    public async Task<List<CategoryTotalDTO>> GetExpensesByCategory(int month, int year)
+    public async Task<List<CategoryTotalDTO>> GetExpensesByCategory(Guid userId, int month, int year)
     {
         var sql = @"
             SELECT c.Name AS CategoryName, c.Color AS CategoryColor, SUM(t.Amount) AS Total
             FROM Transactions t
             INNER JOIN Categories c ON c.Id = t.CategoryId
-            WHERE t.IsDeleted = 0 AND t.Type = 1
-              AND MONTH(t.Date) = @month AND YEAR(t.Date) = @year
+            WHERE t.IsDeleted = 0 AND t.Type = 1 AND t.UserId = @userId
+              AND CAST(strftime('%m', t.Date) AS INTEGER) = @month
+              AND CAST(strftime('%Y', t.Date) AS INTEGER) = @year
             GROUP BY c.Name, c.Color
             ORDER BY Total DESC";
 
         var result = await _session.Connection.QueryAsync<CategoryTotalDTO>(
-            sql, new { month, year }, _session.Transaction);
+            sql, new { userId = userId.ToString(), month, year }, _session.Transaction);
         return result.ToList();
     }
 
-    public async Task<List<MonthlyTotalDTO>> GetMonthlyTotals(int year)
+    public async Task<List<MonthlyTotalDTO>> GetMonthlyTotals(Guid userId, int year)
     {
         var sql = @"
-            SELECT m.Month,
-                ISNULL(SUM(CASE WHEN t.Type = 0 THEN t.Amount END), 0) AS Income,
-                ISNULL(SUM(CASE WHEN t.Type = 1 THEN t.Amount END), 0) AS Expenses
-            FROM (VALUES (1),(2),(3),(4),(5),(6),(7),(8),(9),(10),(11),(12)) m(Month)
-            LEFT JOIN Transactions t ON MONTH(t.Date) = m.Month
-                AND YEAR(t.Date) = @year AND t.IsDeleted = 0
-            GROUP BY m.Month ORDER BY m.Month";
+            SELECT CAST(strftime('%m', t.Date) AS INTEGER) AS Month,
+                COALESCE(SUM(CASE WHEN t.Type = 0 THEN t.Amount END), 0) AS Income,
+                COALESCE(SUM(CASE WHEN t.Type = 1 THEN t.Amount END), 0) AS Expenses
+            FROM Transactions t
+            WHERE t.IsDeleted = 0 AND t.UserId = @userId
+                AND CAST(strftime('%Y', t.Date) AS INTEGER) = @year
+            GROUP BY CAST(strftime('%m', t.Date) AS INTEGER)
+            ORDER BY Month";
 
-        var result = await _session.Connection.QueryAsync<MonthlyTotalDTO>(
-            sql, new { year }, _session.Transaction);
-        return result.ToList();
+        var dbResult = await _session.Connection.QueryAsync<MonthlyTotalDTO>(
+            sql, new { userId = userId.ToString(), year }, _session.Transaction);
+
+        var monthsMap = dbResult.ToDictionary(x => x.Month);
+        var result = new List<MonthlyTotalDTO>();
+        for (int m = 1; m <= 12; m++)
+        {
+            result.Add(monthsMap.TryGetValue(m, out var dto) ? dto : new MonthlyTotalDTO { Month = m });
+        }
+        return result;
     }
 }

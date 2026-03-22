@@ -22,13 +22,17 @@ import { CurrencyBrlPipe } from '../../pipes/currency-brl.pipe';
     </mat-card>
   `,
   styles: [`
-    .kpi-card { padding: 20px; border-radius: 12px; display: flex; align-items: center; gap: 16px; }
+    .kpi-card {
+      padding: 20px; border-radius: 12px;
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; gap: 8px;
+    }
     .kpi-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
     .kpi-card.green .kpi-icon { background: #dcfce7; color: #166534; }
     .kpi-card.red .kpi-icon { background: #fee2e2; color: #991b1b; }
     .kpi-card.blue .kpi-icon { background: #dbeafe; color: #1e40af; }
     .kpi-card.purple .kpi-icon { background: #f3e8ff; color: #6b21a8; }
-    .kpi-info { display: flex; flex-direction: column; }
+    .kpi-info { display: flex; flex-direction: column; align-items: center; }
     .kpi-value { font-size: 22px; font-weight: 700; color: #1e1e1e; }
     .kpi-title { font-size: 13px; color: #666; }
     .kpi-compare { font-size: 12px; margin-top: 4px; }

@@ -7,6 +7,6 @@ namespace FinanceDash.Core.Interfaces.Database.Operations.Transactions;
 public interface ITransactionOperation
 {
     Task<PagedResultDTO<ConsultarListaTransactionDTO>> GetAll(
-        int page, int pageSize, int? month, int? year,
+        Guid userId, int page, int pageSize, int? month, int? year,
         TransactionType? type, int? categoryId);
 }

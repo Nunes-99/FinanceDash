@@ -17,19 +17,19 @@ public class TransactionOperation : ITransactionOperation
     }
 
     public async Task<PagedResultDTO<ConsultarListaTransactionDTO>> GetAll(
-        int page, int pageSize, int? month, int? year,
+        Guid userId, int page, int pageSize, int? month, int? year,
         TransactionType? type, int? categoryId)
     {
-        var where = "WHERE t.IsDeleted = 0";
-        if (month.HasValue) where += " AND MONTH(t.Date) = @month";
-        if (year.HasValue) where += " AND YEAR(t.Date) = @year";
+        var where = "WHERE t.IsDeleted = 0 AND t.UserId = @userId";
+        if (month.HasValue) where += " AND CAST(strftime('%m', t.Date) AS INTEGER) = @month";
+        if (year.HasValue) where += " AND CAST(strftime('%Y', t.Date) AS INTEGER) = @year";
         if (type.HasValue) where += " AND t.Type = @type";
         if (categoryId.HasValue) where += " AND t.CategoryId = @categoryId";
 
         var countSql = $"SELECT COUNT(*) FROM Transactions t {where}";
         var totalCount = await _session.Connection.ExecuteScalarAsync<int>(
             countSql,
-            new { month, year, type = (int?)type, categoryId },
+            new { userId = userId.ToString(), month, year, type = (int?)type, categoryId },
             _session.Transaction);
 
         var totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
@@ -42,11 +42,11 @@ public class TransactionOperation : ITransactionOperation
             INNER JOIN Categories c ON c.Id = t.CategoryId
             {where}
             ORDER BY t.Date DESC
-            OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY";
+            LIMIT @pageSize OFFSET @offset";
 
         var items = await _session.Connection.QueryAsync<ConsultarListaTransactionDTO>(
             sql,
-            new { month, year, type = (int?)type, categoryId, offset = (page - 1) * pageSize, pageSize },
+            new { userId = userId.ToString(), month, year, type = (int?)type, categoryId, offset = (page - 1) * pageSize, pageSize },
             _session.Transaction);
 
         return new PagedResultDTO<ConsultarListaTransactionDTO>
